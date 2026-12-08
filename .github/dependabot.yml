@@ -8,6 +8,12 @@ updates:
     cooldown:
       default-days: 3
     groups:
+      actix-extras:
+        patterns:
+          - actix-identity
+          - actix-session
+        update-types:
+          - major
       cargo:
         update-types:
           - minor
