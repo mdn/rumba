@@ -25,7 +25,8 @@ actix-rt = "2"
 actix-identity = "0.10"
 actix-session = { version = "0.12", features = ["cookie-session"] }
 actix-web-httpauth = "0.8"
-actix-web-lab = "0.29"
+actix-sse = "0.4"
+tokio = { version = "1", features = ["sync"] }
 
 diesel = { version = "2", features = [
     "postgres",

@@ -4,11 +4,11 @@ use std::{
 };
 
 use actix_identity::Identity;
+use actix_sse as sse;
 use actix_web::{
     web::{Data, Json, Path},
     HttpResponse, Responder,
 };
-use actix_web_lab::{__reexports::tokio::sync::mpsc, sse};
 use async_openai::{
     config::OpenAIConfig,
     error::OpenAIError,
@@ -22,6 +22,7 @@ use chrono::{DateTime, NaiveDateTime, TimeZone, Utc};
 use futures_util::{stream, StreamExt};
 use serde::{Deserialize, Serialize};
 use serde_json::Value::{self, Null};
+use tokio::sync::mpsc;
 use uuid::Uuid;
 
 use crate::{
@@ -432,7 +433,9 @@ pub async fn ai_help(
                 let refs_sse_data = if qa_error_triggered {
                     Err(OpenAIError::InvalidArgument("Artificial Error".to_owned()))
                 } else {
-                    sse::Data::new_json(ai_help_meta).map_err(OpenAIError::JSONDeserialize)
+                    serde_json::to_string(&ai_help_meta)
+                        .map(sse::Data::new)
+                        .map_err(OpenAIError::JSONDeserialize)
                 }
                 .map(sse::Event::Data)
                 .inspect_err(|_e| {
@@ -468,7 +471,9 @@ pub async fn ai_help(
                                         None => db::types::AiHelpMessageStatus::FinishedNoReason,
                                     }
                                 }
-                                Some(Ok(sse::Event::Data(sse::Data::new_json(res).unwrap())))
+                                Some(Ok(sse::Event::Data(sse::Data::new(
+                                    serde_json::to_string(&res).unwrap(),
+                                ))))
                             }
                             res => {
                                 let response_duration = start.elapsed();
