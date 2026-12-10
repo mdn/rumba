@@ -48,6 +48,10 @@ use crate::{
     db::{ai_help::create_or_increment_limit, users::get_user, Pool},
 };
 
+fn sse_json_event(value: &impl Serialize) -> Result<sse::Event, serde_json::Error> {
+    serde_json::to_string(value).map(|json| sse::Event::Data(sse::Data::new(json)))
+}
+
 #[derive(Debug, Clone, Copy, Default)]
 struct ResponseContext {
     len: usize,
@@ -433,11 +437,8 @@ pub async fn ai_help(
                 let refs_sse_data = if qa_error_triggered {
                     Err(OpenAIError::InvalidArgument("Artificial Error".to_owned()))
                 } else {
-                    serde_json::to_string(&ai_help_meta)
-                        .map(sse::Data::new)
-                        .map_err(OpenAIError::JSONDeserialize)
+                    sse_json_event(&ai_help_meta).map_err(OpenAIError::JSONDeserialize)
                 }
-                .map(sse::Event::Data)
                 .inspect_err(|_e| {
                     let _ = decrement_limit(&mut conn, &user);
                 });
@@ -471,9 +472,7 @@ pub async fn ai_help(
                                         None => db::types::AiHelpMessageStatus::FinishedNoReason,
                                     }
                                 }
-                                Some(Ok(sse::Event::Data(sse::Data::new(
-                                    serde_json::to_string(&res).unwrap(),
-                                ))))
+                                Some(Ok(sse_json_event(&res).unwrap()))
                             }
                             res => {
                                 let response_duration = start.elapsed();
@@ -711,4 +710,110 @@ fn default_meta_big_int(value: Option<impl TryInto<i64>>) -> Option<i64> {
 
 fn default_meta_duration(duration: Option<Duration>) -> Option<i64> {
     default_meta_big_int(duration.map(|d| d.as_millis()))
+}
+
+#[cfg(test)]
+mod tests {
+    use std::pin::Pin;
+
+    use actix_web::{
+        body::MessageBody,
+        http::{header, StatusCode},
+        test::TestRequest,
+    };
+    use futures_util::future::poll_fn;
+    use serde_json::json;
+
+    use super::*;
+
+    const META_EVENT: &str = concat!(
+        r#"data: {"type":"metadata","chat_id":"00000000-0000-0000-0000-000000000001","message_id":"00000000-0000-0000-0000-000000000002","parent_id":null,"sources":[{"url":"/en-US/docs/Web/API/EventSource","title":"EventSource"}],"quota":{"count":1,"remaining":4,"limit":5},"created_at":"2026-12-10T12:00:00Z"}"#,
+        "\n\n"
+    );
+    const CHUNK_EVENT: &str = concat!(r#"data: {"delta":"a\nb"}"#, "\n\n");
+
+    fn meta() -> AIHelpMeta {
+        AIHelpMeta {
+            typ: MetaType::Metadata,
+            chat_id: Uuid::from_u128(1),
+            message_id: Uuid::from_u128(2),
+            parent_id: None,
+            sources: vec![RefDoc {
+                url: "/en-US/docs/Web/API/EventSource".to_owned(),
+                title: "EventSource".to_owned(),
+            }],
+            quota: Some(AIHelpLimit {
+                count: 1,
+                remaining: 4,
+                limit: 5,
+            }),
+            created_at: Utc.with_ymd_and_hms(2026, 12, 10, 12, 0, 0).unwrap(),
+        }
+    }
+
+    struct Case {
+        name: &'static str,
+        events: Vec<Result<sse::Event, OpenAIError>>,
+        body: &'static [&'static str],
+        errored: bool,
+    }
+
+    #[actix_web::test]
+    async fn sse_json_event_wire_format() {
+        let cases = vec![
+            Case {
+                name: "metadata, then chunk, then end",
+                events: vec![
+                    Ok(sse_json_event(&meta()).unwrap()),
+                    Ok(sse_json_event(&json!({ "delta": "a\nb" })).unwrap()),
+                ],
+                body: &[META_EVENT, CHUNK_EVENT],
+                errored: false,
+            },
+            Case {
+                name: "OpenAI error after metadata",
+                events: vec![
+                    Ok(sse_json_event(&meta()).unwrap()),
+                    Err(OpenAIError::StreamError("boom".to_owned())),
+                ],
+                body: &[META_EVENT],
+                errored: true,
+            },
+        ];
+
+        for case in cases {
+            let res = sse::Sse::from_stream(stream::iter(case.events))
+                .respond_to(&TestRequest::default().to_http_request());
+
+            assert_eq!(res.status(), StatusCode::OK, "{}", case.name);
+            for (name, expected) in [
+                (header::CONTENT_TYPE, "text/event-stream"),
+                (header::CACHE_CONTROL, "no-cache"),
+                (header::CONTENT_ENCODING, "identity"),
+            ] {
+                let values: Vec<_> = res.headers().get_all(&name).collect();
+                assert_eq!(values, [expected], "{}: {name}", case.name);
+            }
+
+            let mut body = res.into_body();
+            let mut bytes = Vec::new();
+            let mut errored = false;
+            while let Some(chunk) = poll_fn(|cx| Pin::new(&mut body).poll_next(cx)).await {
+                match chunk {
+                    Ok(chunk) => bytes.extend_from_slice(&chunk),
+                    Err(_) => {
+                        errored = true;
+                        break;
+                    }
+                }
+            }
+            assert_eq!(
+                String::from_utf8(bytes).unwrap(),
+                case.body.concat(),
+                "{}",
+                case.name
+            );
+            assert_eq!(errored, case.errored, "{}", case.name);
+        }
+    }
 }
