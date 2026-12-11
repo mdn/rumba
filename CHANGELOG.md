@@ -1,5 +1,41 @@
 # Changelog
 
+## [1.15.0](https://github.com/mdn/rumba/compare/v1.14.0...v1.15.0) (2026-12-11)
+
+
+### Features
+
+* **db:** warn on PostgreSQL major version mismatch ([#913](https://github.com/mdn/rumba/issues/913)) ([8708b97](https://github.com/mdn/rumba/commit/8708b97bef75cc2a4fe47d9fb7c9d1c42670510b))
+
+
+### Bug Fixes
+
+* **settings:** make `.settings.dev.toml` boot as-is ([#882](https://github.com/mdn/rumba/issues/882)) ([834044c](https://github.com/mdn/rumba/commit/834044cb028ab66a5b05da799ad0e22da65d7a2c))
+
+
+### Build
+
+* **deps:** bump actix-web-lab from 0.27.0 to 0.29.0 ([#897](https://github.com/mdn/rumba/issues/897)) ([edb383b](https://github.com/mdn/rumba/commit/edb383b1fc462ef95b319a3daef1c7053a1b2664))
+* **deps:** bump sentry-actix from 0.49.3 to 0.49.5 in the cargo group ([#903](https://github.com/mdn/rumba/issues/903)) ([16c6c26](https://github.com/mdn/rumba/commit/16c6c26e235ec12ccedf3e910d7a8dca9f1b263f))
+* **deps:** bump serde_json from 1.0.154 to 1.0.157 in the cargo group ([#926](https://github.com/mdn/rumba/issues/926)) ([2f8d86c](https://github.com/mdn/rumba/commit/2f8d86cfa1775488f6fb54b369a1571e535c5f84))
+* **deps:** bump the actix-extras group with 2 updates ([#922](https://github.com/mdn/rumba/issues/922)) ([1be4fcc](https://github.com/mdn/rumba/commit/1be4fccc2ba8752c12adf07855556b6fc11051cc))
+* **deps:** bump the cargo group across 1 directory with 6 updates ([#911](https://github.com/mdn/rumba/issues/911)) ([04d18e0](https://github.com/mdn/rumba/commit/04d18e0174dc322e7f2aed1c859f586217b32254))
+* **deps:** bump the cargo group with 2 updates ([#896](https://github.com/mdn/rumba/issues/896)) ([9fa64d5](https://github.com/mdn/rumba/commit/9fa64d516321da6914567293cc2c19eca9b0248f))
+* **deps:** bump the cargo group with 2 updates ([#920](https://github.com/mdn/rumba/issues/920)) ([e70f9f0](https://github.com/mdn/rumba/commit/e70f9f05a129955cbfd9498da6d3bd2aaa95fd95))
+* **deps:** bump the cargo group with 3 updates ([#891](https://github.com/mdn/rumba/issues/891)) ([e8c7b33](https://github.com/mdn/rumba/commit/e8c7b3332627b71e31862bdfe2d92e5e12a00ba2))
+* **deps:** bump the cargo group with 3 updates ([#900](https://github.com/mdn/rumba/issues/900)) ([37d791d](https://github.com/mdn/rumba/commit/37d791d91f635a995574e974970a8be937f3fb66))
+* **deps:** bump the cargo group with 3 updates ([#923](https://github.com/mdn/rumba/issues/923)) ([40ea97d](https://github.com/mdn/rumba/commit/40ea97dac74fa1c2a5e1fefdc019ac231f47e852))
+* **deps:** bump the cargo group with 4 updates ([#902](https://github.com/mdn/rumba/issues/902)) ([6737225](https://github.com/mdn/rumba/commit/67372250ed4eaee6e9385e1155a9869e54a47646))
+* **deps:** bump the cargo group with 5 updates ([#899](https://github.com/mdn/rumba/issues/899)) ([7a5a51d](https://github.com/mdn/rumba/commit/7a5a51d76811dc29dc022f2d9bab40b6dc393d50))
+* **deps:** bump the cargo group with 7 updates ([#915](https://github.com/mdn/rumba/issues/915)) ([837ff61](https://github.com/mdn/rumba/commit/837ff615ae7177a068002c2e8b5244640ce71057))
+
+
+### Miscellaneous
+
+* **github:** use `.md` extension for PR template ([#886](https://github.com/mdn/rumba/issues/886)) ([59f3aa9](https://github.com/mdn/rumba/commit/59f3aa9a4d3c955c607b611ebe80fe86b12764b9))
+* rename `.github/PULL_REQUEST_TEMPLATE` to `.github/PULL_REQUEST_TEMPLATE.md` ([59f3aa9](https://github.com/mdn/rumba/commit/59f3aa9a4d3c955c607b611ebe80fe86b12764b9))
+* **rust:** add rust-toolchain.toml for 1.97 ([#898](https://github.com/mdn/rumba/issues/898)) ([4208ecb](https://github.com/mdn/rumba/commit/4208ecb6c5e30e715b49a1984e50653d222046cb))
+
 ## [1.14.0](https://github.com/mdn/rumba/compare/v1.13.9...v1.14.0) (2026-09-28)
 
 
