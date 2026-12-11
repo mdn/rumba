@@ -11,16 +11,16 @@ Before you can start working with Rumba, you need to:
 2. Install additional dependencies:
    - Mac OS `brew install libpq && brew link --force libpq`
    - Ubuntu: `apt install gcc libpq-dev libssl-dev pkg-config`
-3. Run a PostgreSQL instance:
-   - Mac OS: e.g. [Postgres.app](https://postgresapp.com/)
-   - Docker: `docker run --name postgres -p 5432:5432 -e POSTGRES_USER=rumba -e POSTGRES_PASSWORD=rumba -e POSTGRES_DB=mdn -d postgres:18`
-   - Use the major version set in `POSTGRES_MAJOR_VERSION` (`src/db/mod.rs`), which matches stage and prod.
-4. Run an Elastic instance:
-   - Docker: `docker run --name elastic -p 9200:9200 -p 9300:9300 -e "discovery.type=single-node" -d elasticsearch:8.3.3`
-5. Copy `.settings.dev.toml` to `.settings.toml`.
-6. Run `cargo run`.
-7. To create an authenticated session navigate to http://localhost:8000/users/fxa/login/authenticate/?next=%2F and login with your firefox staging account
-8. To check you are logged in and ready to go navigate to http://localhost:8000/api/v1/whoami you should see your logged in user information.
+3. Run PostgreSQL and, for search, Elasticsearch:
+   - Docker: `docker compose up -d --wait` starts both (see `docker-compose.yml`).
+   - Or run PostgreSQL yourself, e.g. with [Postgres.app](https://postgresapp.com/). Use the major version set in `POSTGRES_MAJOR_VERSION` in `src/db/mod.rs`, which matches stage and prod.
+   - Or run Elasticsearch 9 yourself, as a single node with security disabled.
+4. Copy `.settings.dev.toml` to `.settings.toml`.
+5. Run `cargo run`.
+6. To create an authenticated session navigate to http://localhost:8000/users/fxa/login/authenticate/?next=%2F and login with your firefox staging account
+7. To check you are logged in and ready to go navigate to http://localhost:8000/api/v1/whoami you should see your logged in user information.
+
+To get search results, index content first: see [local search](./docs/local-search.md).
 
 ## Database migrations
 
