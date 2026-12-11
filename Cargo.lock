@@ -155,6 +155,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "actix-sse"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "697de9f587620a5d7aa14ad1b081bd4d30ad380a964866e5939a9e9dbec39257"
+dependencies = [
+ "actix-http",
+ "actix-web",
+ "bytes",
+ "bytestring",
+ "futures-util",
+ "pin-project-lite",
+ "russe",
+ "tokio",
+ "tokio-stream",
+]
+
+[[package]]
 name = "actix-utils"
 version = "3.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -234,53 +251,6 @@ dependencies = [
  "futures-util",
  "log",
  "pin-project-lite",
-]
-
-[[package]]
-name = "actix-web-lab"
-version = "0.29.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1d634f96d3f94f293999b6acb4bd3c98b00e6f598be7a9b5649a35aecb90de1a"
-dependencies = [
- "actix-http",
- "actix-router",
- "actix-service",
- "actix-web",
- "actix-web-lab-derive",
- "ahash",
- "arc-swap",
- "bytes",
- "bytestring",
- "csv",
- "derive_more",
- "form_urlencoded",
- "futures-util",
- "http 0.2.11",
- "impl-more",
- "itertools 0.15.0",
- "local-channel",
- "mime",
- "pin-project-lite",
- "regex",
- "russe",
- "serde",
- "serde_html_form",
- "serde_json",
- "serde_path_to_error",
- "tokio",
- "tokio-stream",
- "tracing",
- "url",
-]
-
-[[package]]
-name = "actix-web-lab-derive"
-version = "0.29.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f3e4b5439e27c9786f334a4ca6b9dc4d148fae4d6683e1e4f6d36575a61d616d"
-dependencies = [
- "quote",
- "syn 3.0.10",
 ]
 
 [[package]]
@@ -958,11 +928,12 @@ checksum = "1e748733b7cbc798e1434b6ac524f0c1ff2ab456fe201501e6497c8417a4fc33"
 
 [[package]]
 name = "bytestring"
-version = "1.5.1"
+version = "1.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "86566c496f2f47d9b8147a4c8b02ffdb69c919fe0c2b2e7195d22cbba0e635c9"
+checksum = "07acef387a61fe24ed2ee3924f1fe89ac9f4b862dfd72b110109133158d7f9f8"
 dependencies = [
  "bytes",
+ "simdutf8",
 ]
 
 [[package]]
@@ -1390,27 +1361,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "77727bb15fa921304124b128af125e7e3b968275d1b108b379190264f4423710"
 dependencies = [
  "hybrid-array",
-]
-
-[[package]]
-name = "csv"
-version = "1.3.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ac574ff4d437a7b5ad237ef331c17ccca63c46479e5b5453eb8e10bb99a759fe"
-dependencies = [
- "csv-core",
- "itoa",
- "ryu",
- "serde",
-]
-
-[[package]]
-name = "csv-core"
-version = "0.1.11"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5efa2b3d7902f4b634a20cae3c9c4e6209dc4779feb6863329607560143efa70"
-dependencies = [
- "memchr",
 ]
 
 [[package]]
@@ -2072,6 +2022,12 @@ name = "fastrand"
 version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "25cbce373ec4653f1a01a31e8a5e5ec0c622dc27ff9c4e6606eefef5cbbed4a5"
+
+[[package]]
+name = "fearless_simd"
+version = "1.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6a7107516a8be9a4ffe92495f3dbfe04348be0ad18f17c67a1d846511f99e599"
 
 [[package]]
 name = "ff"
@@ -4717,9 +4673,9 @@ dependencies = [
  "actix-identity",
  "actix-rt",
  "actix-session",
+ "actix-sse",
  "actix-web",
  "actix-web-httpauth",
- "actix-web-lab",
  "aes-gcm",
  "anyhow",
  "assert-json-diff",
@@ -4768,6 +4724,7 @@ dependencies = [
  "stubr-attributes",
  "thiserror 2.0.21",
  "tiktoken-rs",
+ "tokio",
  "url",
  "uuid",
  "validator",
@@ -4776,14 +4733,13 @@ dependencies = [
 
 [[package]]
 name = "russe"
-version = "0.3.1"
+version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "56b278184c4cf1f499ad5020876c9d31961b6166526fc7415ad11f113166f91b"
+checksum = "58caa057f845f551d9a890fa71f136523cbb3c07d8fd05a55c268a21d8ede7bf"
 dependencies = [
- "aho-corasick",
  "bytes",
  "bytestring",
- "futures-util",
+ "fearless_simd",
  "impl-more",
  "itoa",
  "memchr",
@@ -5297,19 +5253,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "serde_html_form"
-version = "0.4.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0946d52b4b7e28823148aebbeceb901012c595ad737920d504fa8634bb099e6f"
-dependencies = [
- "form_urlencoded",
- "indexmap 2.14.2",
- "itoa",
- "ryu",
- "serde_core",
-]
-
-[[package]]
 name = "serde_json"
 version = "1.0.157"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5480,6 +5423,12 @@ dependencies = [
  "digest 0.10.7",
  "rand_core 0.6.4",
 ]
+
+[[package]]
+name = "simdutf8"
+version = "0.1.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e3a9fe34e3e7a50316060351f37187a3f546bce95496156754b601a5fa71b76e"
 
 [[package]]
 name = "simple_asn1"
